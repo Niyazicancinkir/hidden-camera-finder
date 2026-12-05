@@ -22,6 +22,24 @@ def heat_label(rssi):
     return "SOĞUK"
 
 
+def beep_period_seconds(rssi):
+    """Map RSSI (-95 to -35 dBm) to a beep interval (1.6 to 0.2 seconds)."""
+    strength = max(0.0, min(1.0, (rssi + 95) / 60))
+    return round(1.6 - strength * 1.4, 2)
+
+
+def find_target_rssi(records, kind, address):
+    address = address.casefold()
+    return next(
+        (
+            record["RSSI (dBm)"]
+            for record in records
+            if record.get("Tür") == kind and record.get("Adres", "").casefold() == address
+        ),
+        None,
+    )
+
+
 def _normalize(text):
     text = text.replace("ı", "i").replace("İ", "I")
     return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)).lower()

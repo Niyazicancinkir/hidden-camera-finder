@@ -51,6 +51,14 @@ class GlintDetector:
         return output, len(confirmed)
 
 
+def magnetic_beep_period(delta, threshold):
+    """Return 1.2–0.3 seconds as magnetic deviation rises above the alarm threshold."""
+    threshold = max(0.1, float(threshold))
+    excess = max(0.0, float(delta) - threshold)
+    strength = min(1.0, excess / (threshold * 4))
+    return round(1.2 - strength * 0.9, 2)
+
+
 def highlight_ir(frame, min_brightness=100):
     hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
     purple = cv2.inRange(hsv, np.array([125, 45, min_brightness]), np.array([175, 255, 255]))
